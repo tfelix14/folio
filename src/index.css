@@ -1,0 +1,223 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-accent-light: #1d1d1f;
+  --brand-accent-dark: #f5f5f7;
+  --brand-color: var(--brand-accent-light);
+
+  --color-scrollbar-track-light: #f5f5f7;
+  --color-scrollbar-track-dark: #141416;
+  --color-scrollbar-thumb-light: #c7c7cc;
+  --color-scrollbar-thumb-dark: #48484a;
+
+  --scrollbar-track: var(--color-scrollbar-track-light);
+  --scrollbar-thumb: var(--color-scrollbar-thumb-light);
+
+  @media (prefers-color-scheme: dark) {
+    --brand-color: var(--brand-accent-dark);
+    --scrollbar-track: var(--color-scrollbar-track-dark);
+    --scrollbar-thumb: var(--color-scrollbar-thumb-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --brand-color: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
+    --scrollbar-track: light-dark(var(--color-scrollbar-track-light), var(--color-scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--color-scrollbar-thumb-light), var(--color-scrollbar-thumb-dark));
+  }
+
+  color-scheme: light dark;
+  accent-color: var(--brand-color);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+:root[data-theme="light"],
+:root[data-theme="sepia"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="oled"] {
+  color-scheme: dark;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.011em;
+  background-color: #f5f5f7;
+  color: #1d1d1f;
+  accent-color: var(--brand-color);
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Isolate layout, style, and paint work for large book grids */
+.book-card-contain {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px auto 380px;
+}
+
+@supports not (content-visibility: auto) {
+  .book-card-contain {
+    contain: layout style paint;
+  }
+}
+
+/* Electron frameless drag region utility */
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Legacy fallback for WebKit/Blink browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Progressive enhancement fallback for browsers without accent-color */
+@supports not (accent-color: var(--brand-color)) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(to right, var(--brand-color, #1d1d1f) var(--progress, 50%), #d2d2d7 var(--progress, 50%));
+    border-radius: 2px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    background: var(--brand-color, #1d1d1f);
+    cursor: pointer;
+    margin-top: -5px;
+  }
+}
+
+/* STEM & Financial Responsive Table Styles */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(520px, 75vh);
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+  border-radius: 0.5rem;
+}
+
+.financial-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+
+.financial-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.financial-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  text-align: left;
+  font-weight: 600;
+}
+
+@container (width < 520px) {
+  .financial-table,
+  .financial-table thead,
+  .financial-table tbody,
+  .financial-table tr,
+  .financial-table th,
+  .financial-table td {
+    display: block;
+  }
+
+  .financial-table thead {
+    display: none;
+  }
+
+  .financial-table tr {
+    margin-block-end: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .financial-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  .financial-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    opacity: 0.75;
+  }
+}
+
+/* PDF.js High-DPI Canvas & Interactive Text Layer */
+.pdf-crisp-canvas {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+}
+
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: hidden;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+  user-select: text;
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer ::selection {
+  background: rgba(0, 102, 204, 0.24);
+}
+
+.textLayer br::selection {
+  background: transparent;
+}
+
