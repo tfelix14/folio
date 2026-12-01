@@ -1,6 +1,6 @@
 # Folio
 
-Minimalist Ebook, STEM/Finance & Sheet Music Reader.
+Minimalist e-book reader with full customization.
 
 ![Folio Screenshot](docs/screenshot.png)
 
